@@ -1,0 +1,18 @@
+
+services:
+  ai-cropcare:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: ai-cropcare:v1
+    container_name: ai-cropcare
+
+    ports:
+      - "3000:3000"
+
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: production
+      APP_VERSION: "1.0.0"
