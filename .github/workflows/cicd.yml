@@ -54,6 +54,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Reset Docker credentials
+        run: |
+          docker logout
+          rm -f ~/.docker/config.json
+
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
