@@ -4,9 +4,93 @@ const { GoogleGenAI } = require('@google/genai');
 require('dotenv').config();
 
 const app = express();
+
+const client = require('prom-client');
+
+const register = new client.Registry();
+
+// Collect Node.js default metrics (memory, CPU, event loop, etc.)
+client.collectDefaultMetrics({
+    register
+});
+
+// Application version
+const appVersion = process.env.APP_VERSION || require('./package.json').version;
+
+// Count HTTP requests
+const httpRequestsTotal = new client.Counter({
+    name: 'http_requests_total',
+    help: 'Total number of HTTP requests',
+    labelNames: ['method', 'route', 'status_code']
+});
+
+// Measure HTTP response time
+const httpRequestDuration = new client.Histogram({
+    name: 'http_request_duration_seconds',
+    help: 'HTTP request response duration in seconds',
+    labelNames: ['method', 'route', 'status_code'],
+    buckets: [0.1, 0.3, 0.5, 1, 2, 5]
+});
+
+register.registerMetric(httpRequestsTotal);
+register.registerMetric(httpRequestDuration);
+
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 const path = require('path');
+
+// Measure HTTP requests for Prometheus
+app.use((req, res, next) => {
+
+    // Do not count Prometheus scraping requests
+    if (req.path === '/metrics') {
+        return next();
+    }
+
+    const start = process.hrtime();
+
+    res.on('finish', () => {
+
+        const duration = process.hrtime(start);
+        const responseTime = duration[0] + duration[1] / 1e9;
+
+        const route = req.route
+            ? `${req.baseUrl}${req.route.path}`
+            : 'unmatched_or_static';
+
+        const labels = {
+            method: req.method,
+            route,
+            status_code: res.statusCode
+        };
+
+        httpRequestsTotal.inc(labels);
+        httpRequestDuration.observe(labels, responseTime);
+    });
+
+    next();
+});
+
+
+// Health endpoint
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'healthy',
+        version: appVersion
+    });
+});
+
+
+// Prometheus metrics endpoint
+app.get('/metrics', async (req, res) => {
+    try {
+        res.set('Content-Type', register.contentType);
+        res.end(await register.metrics());
+    } catch (error) {
+        res.status(500).send('Unable to collect metrics');
+    }
+});
+
 app.use(express.static(__dirname));
 
 // --- Configuration & AI Initialization ---
@@ -48,9 +132,11 @@ async function getAIResponse(prompt, type, lang = 'en', imageConfig = null) {
   
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
+      // model: 'gemini-3.6-flash',
+      model: 'gemini-3.5-flash-lite', 
       contents: prompt
     });
+
     
     const text = response.text;
     
