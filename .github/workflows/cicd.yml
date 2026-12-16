@@ -35,6 +35,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Logout from Docker Hub
+        run: docker logout
+
       - name: Build Docker image
         run: docker build -t ai-cropcare:test .
 
