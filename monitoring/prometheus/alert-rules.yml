@@ -1,0 +1,47 @@
+
+groups:
+  - name: ai-cropcare-alerts
+    rules:
+      - alert: HighHTTP5xxErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 1)
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: High HTTP 5xx error rate
+          description: More than 5% of AI-CropCare HTTP requests returned server errors for 2 minutes.
+
+      - alert: HighCPUUsage
+        expr: |
+          sum by (namespace, pod, container) (
+            rate(container_cpu_usage_seconds_total{
+              namespace="default",
+              pod=~"ai-cropcare-.*",
+              container="ai-cropcare"
+            }[5m])
+          ) > 0.4
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: High CPU usage in AI CropCare
+          description: AI CropCare container CPU usage has exceeded 80% of its 500m CPU limit for 2 minutes.
+
+      - alert: HighMemoryUsage
+        expr: |
+          container_memory_working_set_bytes{
+            namespace="default",
+            pod=~"ai-cropcare-.*",
+            container="ai-cropcare"
+          } > 429496729.6
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: High memory usage in AI CropCare
+          description: AI CropCare container memory usage has exceeded 80% of its 512Mi memory limit for 2 minutes.

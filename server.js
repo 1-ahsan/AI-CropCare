@@ -161,6 +161,12 @@ async function getAIResponse(prompt, type, lang = 'en', imageConfig = null) {
 
 // --- API Routes ---
 
+// Temporary endpoint for monitoring tests
+app.get('/test-error', (req, res) => {
+    res.status(500).json({
+        error: 'Test server error for Prometheus monitoring'
+    });
+});
 // 1. Care Plan Route
 app.post('/api/care-plan', async (req, res) => {
   const { crop, location, soil, irrigation, date, lang = 'en' } = req.body;
