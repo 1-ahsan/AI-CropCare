@@ -8,11 +8,10 @@ An AI-powered agricultural platform designed to help farmers and growers in Paki
 
 The extended DevOps implementation of AI CropCare, featuring Docker, Kubernetes, CI/CD automation, monitoring, and centralized logging.
 
-- **Live Application:** Coming soon
+- **Live Application:** [AI CropCare](http://3.25.165.5:30080/)
+- **DevOps Demo Video:** [Watch Demo](https://1drv.ms/v/c/25aaa2381620a0e6/IQC0CIpMQ3SJTpk2ppMcA7-LARWlN7Rx6PI0opLWPQgZafU?e=u1QdLK)
+- **Technical Documentation:** [Document](https://1drv.ms/b/c/25aaa2381620a0e6/IQBbdRfHETk4S5rwB0eIFB2-AeRkXk_Dvq23d2E46XlI6j8?e=fZIsYP)
 - **Monitoring Dashboard:** Coming soon
-- **DevOps Demo Video:** Coming soon
-- **Technical Documentation:** Coming soon
-- **DevOps Evidence & Screenshots:** Coming soon
 
 ### 🌾 Bno Kabil Competition Project
 
