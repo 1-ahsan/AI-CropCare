@@ -80,3 +80,22 @@ jobs:
           tags: |
             ghcr.io/1-ahsan/ai-cropcare:latest
             ghcr.io/1-ahsan/ai-cropcare:${{ env.SHORT_SHA }}
+  deploy:
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: [self-hosted, linux, x64, ec2-deploy]
+
+    env:
+      KUBECONFIG: /home/ubuntu/.kube/config
+
+    steps:
+      - name: Deploy to AWS Kubernetes
+        run: |
+          IMAGE="ghcr.io/1-ahsan/ai-cropcare:${GITHUB_SHA::7}"
+
+          kubectl set image deployment/ai-cropcare \
+            ai-cropcare="$IMAGE"
+
+      - name: Verify deployment rollout
+        run: |
+          kubectl rollout status deployment/ai-cropcare --timeout=180s
